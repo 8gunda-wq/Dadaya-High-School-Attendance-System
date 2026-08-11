@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dadaya High School — Attendance System</title>
+<meta name="description" content="Dadaya High School teacher and administrator attendance management system">
+<style>
+:root{
+  --green:#087a4b; --green2:#12a66a; --darkgreen:#075d3a;
+  --blue:#0757b8; --blue2:#1d72d8; --red:#e52b2b; --amber:#f59e0b;
+  --ink:#10233f; --muted:#667085; --bg:#f5f8fc; --card:#fff; --line:#e4e9f0;
+  --shadow:0 8px 28px rgba(16,35,63,.08); --radius:18px;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select{font:inherit} button{cursor:pointer}
+.app{min-height:100vh}.hidden{display:none!important}
+.topbar{height:68px;background:linear-gradient(90deg,#075f3a,#0c8a57);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:20}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800}.crest{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--green);display:grid;place-items:center;font-weight:900}
+.top-title{font-size:18px}.user-chip{display:flex;align-items:center;gap:10px}.avatar{width:38px;height:38px;border-radius:50%;background:#d9e7f8;display:grid;place-items:center;font-weight:800;color:var(--blue)}
+.layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 68px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:68px;height:calc(100vh - 68px)}
+.nav-section{font-size:11px;color:#98a2b3;font-weight:800;letter-spacing:.08em;margin:14px 10px 8px}.nav button{width:100%;border:0;background:transparent;text-align:left;padding:12px;border-radius:12px;color:#344054;margin:2px 0}.nav button.active,.nav button:hover{background:#eaf7f1;color:var(--green);font-weight:700}.nav .admin.active,.nav .admin:hover{background:#eaf1fb;color:var(--blue)}
+.content{padding:26px;max-width:1500px;width:100%;margin:auto}.page-head{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:22px}.page-head h1{margin:0;font-size:26px}.page-head p{margin:5px 0 0;color:var(--muted)}.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:11px 16px;font-weight:750}.btn-primary{background:var(--green);color:#fff}.btn-blue{background:var(--blue);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-light{background:#fff;border:1px solid var(--line);color:#344054}.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.stat small{color:var(--muted)}.stat strong{display:block;font-size:29px;margin-top:8px}.stat.green strong{color:var(--green)}.stat.red strong{color:var(--red)}.stat.blue strong{color:var(--blue)}.stat.amber strong{color:#c47a00}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}.card h3{margin:0 0 14px}.two{grid-template-columns:1.35fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;white-space:nowrap}.table th{font-size:12px;color:#667085;text-transform:uppercase;letter-spacing:.04em;background:#fbfcfe}.badge{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800}.present{background:#dcf7e9;color:#087a4b}.late{background:#fff1d6;color:#a55b00}.absent{background:#ffe1e1;color:#b42318}
+.progress{height:10px;background:#edf1f6;border-radius:99px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--green);border-radius:inherit}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.input,.select{border:1px solid #d9e0e8;background:#fff;border-radius:10px;padding:11px 12px;outline:none}.input:focus,.select:focus{border-color:#6aaee9;box-shadow:0 0 0 3px #e9f4ff}
+.login-screen{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;background:linear-gradient(135deg,#eef8f3,#f6f9ff)}.login-left{padding:56px;display:flex;align-items:center;justify-content:center}.login-copy{max-width:560px}.school-mark{width:74px;height:74px;border-radius:22px;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center;color:var(--green);font-size:30px;font-weight:900;margin-bottom:20px}.login-copy h1{font-size:52px;line-height:1.05;margin:0 0 12px}.login-copy p{font-size:18px;color:var(--muted);line-height:1.6}.feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}.feature{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px}.feature b{display:block;margin-bottom:4px}.feature span{font-size:12px;color:var(--muted)}
+.login-card{align-self:center;justify-self:center;width:min(460px,90%);background:#fff;border:1px solid var(--line);border-radius:24px;padding:30px;box-shadow:0 24px 60px rgba(16,35,63,.12)}.login-card h2{margin:0 0 6px}.login-card p{color:var(--muted);margin:0 0 22px}.field{margin:14px 0}.field label{display:block;font-size:13px;font-weight:750;margin-bottom:7px}.field .input{width:100%}.role-toggle{display:grid;grid-template-columns:1fr 1fr;background:#f1f4f8;padding:4px;border-radius:12px;margin-bottom:18px}.role-toggle button{border:0;background:transparent;padding:10px;border-radius:9px;font-weight:800}.role-toggle button.active{background:#fff;box-shadow:0 2px 8px rgba(16,35,63,.08);color:var(--green)}.login-hint{font-size:12px;background:#f8fafc;border-radius:12px;padding:10px;color:#667085;margin-top:14px}
+.modal{position:fixed;inset:0;background:rgba(7,19,36,.46);display:grid;place-items:center;padding:18px;z-index:100}.modal-box{width:min(580px,100%);background:#fff;border-radius:20px;padding:22px;box-shadow:0 25px 70px rgba(0,0,0,.2)}.modal-head{display:flex;justify-content:space-between;align-items:center}.close{border:0;background:#f2f4f7;border-radius:9px;padding:8px}.pin{font-size:42px;letter-spacing:.28em;text-align:center;width:100%;padding:15px;border:1px solid var(--line);border-radius:14px}
+.kpi{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 0}.kpi+.kpi{border-top:1px solid var(--line)}.kpi span{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:35px}
+.mobile-nav{display:none}.toast{position:fixed;right:20px;bottom:20px;background:#172b4d;color:#fff;padding:13px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:200}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.sidebar{display:none}.content{padding:18px 14px}.stats{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding:8px;justify-content:space-around}.mobile-nav button{border:0;background:transparent;font-size:11px;color:#667085}.mobile-nav button.active{color:var(--green);font-weight:800}.content{padding-bottom:85px}}
+@media(max-width:700px){.topbar{padding:0 14px}.top-title{font-size:15px}.login-screen{grid-template-columns:1fr}.login-left{padding:34px 24px 8px}.login-copy h1{font-size:38px}.feature-row{grid-template-columns:1fr}.login-card{margin:20px auto 40px}.stats{grid-template-columns:1fr 1fr}.page-head{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions .btn{flex:1}.table th,.table td{padding:10px 7px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const KEY='dadaya_attendance_v1';
+const initial={
+  school:{name:'Dadaya High School',location:'Dadaya, Zimbabwe',allowedDistance:100},
+  users:[
+    {id:1,name:'Mr. T. Moyo',role:'Teacher',department:'Mathematics',email:'tmoyo@dadaya.edu',pin:'1234'},
+    {id:2,name:'Mrs. P. Ncube',role:'Teacher',department:'English',email:'pncube@dadaya.edu',pin:'1234'},
+    {id:3,name:'Mr. R. Dube',role:'Teacher',department:'Science',email:'rdube@dadaya.edu',pin:'1234'},
+    {id:4,name:'Miss C. Chirwa',role:'Teacher',department:'History',email:'cchirwa@dadaya.edu',pin:'1234'},
+    {id:5,name:'Mr. J. Zulu',role:'Teacher',department:'Geography',email:'jzulu@dadaya.edu',pin:'1234'}
+  ],
+  attendance:[],
+  current:null
+};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(initial)}catch(e){return structuredClone(initial)}}
+let db=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function now(){return new Date()}
+function dateKey(d=now()){return d.toISOString().slice(0,10)}
+function fmtTime(v){return v?new Date(v).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—'}
+function fmtDate(v){return v?new Date(v).toLocaleDateString([], {day:'2-digit',month:'short',year:'numeric'}):'—'}
+function toast(msg){const el=document.createElement('div');el.className='toast';el.textContent=msg;document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
+function icon(x){return x}
+function shell(title,role,active,body){
+ const nav=role==='Admin'?[
+  ['dashboard','Dashboard','⌂'],['teachers','Teachers','♙'],['attendance','Attendance','✓'],['reports','Reports','▤'],['settings','Settings','⚙']
+ ]:[['dashboard','Dashboard','⌂'],['clock','Clock In / Out','◷'],['history','My Attendance','▤'],['profile','Profile','♙']];
+ return `<div class="app"><header class="topbar"><div class="brand"><div class="crest">DH</div><div class="top-title">${esc(db.school.name)}</div></div><div class="user-chip"><span>${esc(db.current?.name||'User')}</span><div class="avatar">${(db.current?.name||'U').split(' ').map(x=>x[0]).join('').slice(0,2)}</div></div></header><div class="layout"><aside class="sidebar"><div class="nav-section">${role.toUpperCase()} MENU</div><nav class="nav">${nav.map(n=>`<button class="${active===n[0]?'active':''} ${role==='Admin'?'admin':''}" onclick="navigate('${n[0]}','${role}')">${n[2]} &nbsp; ${n[1]}</button>`).join('')}<div class="nav-section">ACCOUNT</div><button onclick="logout()">↪ &nbsp; Sign out</button></nav></aside><main class="content">${body}</main></div><nav class="mobile-nav">${nav.slice(0,4).map(n=>`<button class="${active===n[0]?'active':''}" onclick="navigate('${n[0]}','${role}')">${n[2]}<br>${n[1]}</button>`).join('')}<button onclick="logout()">↪<br>Exit</button></nav></div>`
+}
+function pageHead(title,sub,buttons=''){return `<div class="page-head"><div><h1>${title}</h1><p>${sub}</p></div><div class="actions">${buttons}</div></div>`}
+function badge(status){return `<span class="badge ${status.toLowerCase()}">${status}</span>`}
+function teacherAttendance(userId){return db.attendance.filter(a=>a.userId===userId).sort((a,b)=>new Date(b.date)-new Date(a.date))}
+function todayRecord(userId){return db.attendance.find(a=>a.userId===userId&&a.dateKey===dateKey())}
+function teacherDashboard(){
+ const u=db.current, r=todayRecord(u.id), hist=teacherAttendance(u.id), present=hist.filter(x=>x.status==='Present').length;
+ return shell('Dashboard','Teacher','dashboard',
+ pageHead(`Good day, ${esc(u.name)}`,'Manage your attendance and view your personal records.',
+ `<button class="btn btn-primary" onclick="navigate('clock','Teacher')">◷ ${r?.clockIn?'Clock Out':'Clock In'}</button>`) +
+ `<div class="grid stats">
+ <div class="stat green"><small>Today's status</small><strong>${r?.clockOut?'Complete':r?.clockIn?'Clocked In':'Not Clocked In'}</strong></div>
+ <div class="stat blue"><small>Attendance days</small><strong>${present}</strong></div>
+ <div class="stat amber"><small>Late days</small><strong>${hist.filter(x=>x.status==='Late').length}</strong></div>
+ <div class="stat"><small>Last clock in</small><strong>${r?.clockIn?fmtTime(r.clockIn):'—'}</strong></div></div>
+ <div class="grid two" style="margin-top:16px">
+ <section class="card"><h3>Today's Attendance</h3>
+ ${r?`<div class="kpi"><span>Clock in</span><b>${fmtTime(r.clockIn)}</b></div><div class="kpi"><span>Clock out</span><b>${fmtTime(r.clockOut)}</b></div><div class="kpi"><span>Status</span>${badge(r.status)}</div>`:
+ `<div class="empty">You have not clocked in today.<br><button class="btn btn-primary" style="margin-top:12px" onclick="navigate('clock','Teacher')">Clock In Now</button></div>`}
+ </section>
+ <section class="card"><h3>School Location</h3><div class="kpi"><span>School</span><b>${esc(db.school.name)}</b></div><div class="kpi"><span>Location</span><b>${esc(db.school.location)}</b></div><div class="kpi"><span>Allowed radius</span><b>${db.school.allowedDistance} m</b></div></section></div>
+ <section class="card" style="margin-top:16px"><h3>Recent Attendance</h3>${historyTable(hist.slice(0,7),false)}</section>`)
+}
+function historyTable(rows,admin){
+ if(!rows.length)return '<div class="empty">No attendance records yet.</div>';
+ return `<div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Teacher</th><th>Clock In</th><th>Clock Out</th><th>Status</th>${admin?'<th>Location</th>':''}</tr></thead><tbody>${rows.map(a=>{let u=db.users.find(x=>x.id===a.userId);return `<tr><td>${fmtDate(a.clockIn||a.date)}</td><td>${esc(u?.name||'Unknown')}</td><td>${fmtTime(a.clockIn)}</td><td>${fmtTime(a.clockOut)}</td><td>${badge(a.status)}</td>${admin?`<td>${esc(a.location||'Inside school area')}</td>`:''}</tr>`}).join('')}</tbody></table></div>`
+}
+function clockPage(){
+ const u=db.current,r=todayRecord(u.id), ready=!!r?.clockIn;
+ return shell('Clock In / Out','Teacher','clock',
+ pageHead(ready&&!r.clockOut?'Clock Out':'Clock In',ready&&!r.clockOut?'Record your departure time.':'Verify your school location before recording attendance.',
+ `<button class="btn btn-light" onclick="navigate('dashboard','Teacher')">Back</button>`) +
+ `<div class="grid two">
+ <section class="card" style="text-align:center;padding:35px"><div style="font-size:68px">⌖</div><h2>${ready&&!r.clockOut?'Ready to Clock Out':'Location Verified'}</h2><p style="color:var(--muted)">Dadaya High School attendance area</p><div class="card" style="box-shadow:none;background:#f8fafc;text-align:left;margin:20px 0"><div class="kpi"><span>School</span><b>${esc(db.school.name)}</b></div><div class="kpi"><span>Distance</span><b>28 m</b></div><div class="kpi"><span>Allowed</span><b>${db.school.allowedDistance} m</b></div></div>${ready&&!r.clockOut?`<button class="btn btn-red" style="width:100%" onclick="clockOut()">CONFIRM CLOCK OUT</button>`:`<button class="btn btn-primary" style="width:100%" onclick="clockIn()">CONFIRM CLOCK IN</button>`}</section>
+ <section class="card"><h3>Attendance policy</h3><div class="kpi"><span>School radius</span><b>${db.school.allowedDistance} m</b></div><div class="kpi"><span>Late threshold</span><b>07:30 AM</b></div><div class="kpi"><span>Current time</span><b id="liveTime">${fmtTime(now())}</b></div><p style="color:var(--muted);line-height:1.6">Clocking is allowed only within the configured school attendance area. The demo simulates GPS verification at 28 m from the school.</p></section></div>`)
+}
+function historyPage(){
+ const rows=teacherAttendance(db.current.id);
+ return shell('My Attendance','Teacher','history',
+ pageHead('My Attendance','Your personal attendance history.',
+ `<button class="btn btn-light" onclick="navigate('clock','Teacher')">Clock In / Out</button>`) +
+ `<section class="card"><div class="toolbar"><input id="mySearch" class="input" placeholder="Search date or status..." oninput="filterMyHistory()"></div><div id="myHistory">${historyTable(rows,false)}</div></section>`)
+}
+function profilePage(){
+ const u=db.current;return shell('Profile','Teacher','profile',pageHead('My Profile','Account information.',
+ `<button class="btn btn-primary" onclick="changePin()">Change PIN</button>`) +
+ `<section class="card" style="max-width:700px"><div class="kpi"><span>Name</span><b>${esc(u.name)}</b></div><div class="kpi"><span>Department</span><b>${esc(u.department)}</b></div><div class="kpi"><span>Email</span><b>${esc(u.email)}</b></div><div class="kpi"><span>Role</span><b>Teacher</b></div></section>`)
+}
+function adminDashboard(){
+ const teachers=db.users.filter(u=>u.role==='Teacher'), today=db.attendance.filter(a=>a.dateKey===dateKey());
+ const present=today.filter(a=>a.status==='Present').length, late=today.filter(a=>a.status==='Late').length;
+ return shell('Admin Dashboard','Admin','dashboard',
+ pageHead('Admin Dashboard',`Overview for ${esc(db.school.name)}.`,
+ `<button class="btn btn-blue" onclick="navigate('reports','Admin')">View Reports</button>`) +
+ `<div class="grid stats"><div class="stat blue"><small>Total Teachers</small><strong>${teachers.length}</strong></div><div class="stat green"><small>Present Today</small><strong>${present}</strong></div><div class="stat amber"><small>Late Today</small><strong>${late}</strong></div><div class="stat red"><small>Absent Today</small><strong>${Math.max(teachers.length-present-late,0)}</strong></div></div>
+ <div class="grid two" style="margin-top:16px"><section class="card"><h3>Today's Overview</h3>${historyTable(today,false)}</section><section class="card"><h3>Attendance Rate</h3><div style="font-size:44px;font-weight:850;margin:18px 0">${teachers.length?Math.round((present+late)/teachers.length*100):0}%</div><div class="progress"><span style="width:${teachers.length?Math.round((present+late)/teachers.length*100):0}%"></span></div><p style="color:var(--muted)">Includes present and late teachers for today.</p></section></div>`)
+}
+function teachersPage(){
+ const teachers=db.users.filter(u=>u.role==='Teacher');
+ return shell('All Teachers','Admin','teachers',pageHead('All Teachers','Manage Dadaya High School teaching staff.',
+ `<button class="btn btn-blue" onclick="openTeacherModal()">+ Add Teacher</button>`) +
+ `<section class="card"><div class="toolbar"><input class="input" id="teacherSearch" placeholder="Search teacher..." oninput="renderTeacherRows()"></div><div id="teacherRows"></div></section>`)
+}
+function renderTeacherRows(){
+ const q=(document.getElementById('teacherSearch')?.value||'').toLowerCase();
+ const rows=db.users.filter(u=>u.role==='Teacher' && (u.name+' '+u.department+' '+u.email).toLowerCase().includes(q));
+ document.getElementById('teacherRows').innerHTML=`<div class="table-wrap"><table class="table"><thead><tr><th>Teacher</th><th>Department</th><th>Email</th><th>Today</th><th>Actions</th></tr></thead><tbody>${rows.map(u=>{const r=todayRecord(u.id);return `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.department)}</td><td>${esc(u.email)}</td><td>${r?badge(r.status):badge('Absent')}</td><td><button class="btn btn-light" onclick="deleteTeacher(${u.id})">Remove</button></td></tr>`}).join('')}</tbody></table></div>`
+}
+function attendancePage(){
+ const all=db.attendance.slice().sort((a,b)=>new Date(b.clockIn||b.date)-new Date(a.clockIn||a.date));
+ return shell('Attendance Report','Admin','attendance',pageHead('Attendance Report','Daily attendance records for all teachers.',
+ `<button class="btn btn-blue" onclick="exportCSV()">Export CSV</button>`) +
+ `<section class="card"><div class="toolbar"><input class="input" id="attSearch" placeholder="Search teacher..." oninput="renderAttendanceRows()"><input type="date" class="input" id="attDate" value="${dateKey()}" onchange="renderAttendanceRows()"></div><div id="attendanceRows"></div></section>`)
+}
+function renderAttendanceRows(){
+ const q=(document.getElementById('attSearch')?.value||'').toLowerCase(), d=document.getElementById('attDate')?.value||dateKey();
+ const rows=db.attendance.filter(a=>a.dateKey===d && ((db.users.find(u=>u.id===a.userId)?.name||'').toLowerCase().includes(q)));
+ document.getElementById('attendanceRows').innerHTML=historyTable(rows,true);
+}
+function reportsPage(){
+ const teachers=db.users.filter(u=>u.role==='Teacher'), records=db.attendance;
+ const present=records.filter(a=>a.status==='Present').length, late=records.filter(a=>a.status==='Late').length;
+ return shell('Reports','Admin','reports',pageHead('Reports','Generate attendance summaries and export records.',
+ `<button class="btn btn-blue" onclick="exportCSV()">Export CSV</button>`) +
+ `<div class="grid three"><div class="stat green"><small>Total Present Records</small><strong>${present}</strong></div><div class="stat amber"><small>Total Late Records</small><strong>${late}</strong></div><div class="stat blue"><small>Teachers</small><strong>${teachers.length}</strong></div></div>
+ <section class="card" style="margin-top:16px"><h3>Report Summary</h3><div class="kpi"><span>Daily report</span><button class="btn btn-light" onclick="reportToast('Daily report ready')">Generate</button></div><div class="kpi"><span>Weekly report</span><button class="btn btn-light" onclick="reportToast('Weekly report ready')">Generate</button></div><div class="kpi"><span>Monthly report</span><button class="btn btn-light" onclick="reportToast('Monthly report ready')">Generate</button></div></section>`)
+}
+function settingsPage(){
+ return shell('Settings','Admin','settings',pageHead('Settings','Configure school attendance rules.',
+ `<button class="btn btn-blue" onclick="saveSettings()">Save Changes</button>`) +
+ `<section class="card" style="max-width:760px"><div class="field"><label>School name</label><input class="input" id="schoolName" style="width:100%" value="${esc(db.school.name)}"></div><div class="field"><label>School location</label><input class="input" id="schoolLocation" style="width:100%" value="${esc(db.school.location)}"></div><div class="field"><label>Allowed attendance radius (metres)</label><input type="number" class="input" id="schoolRadius" style="width:100%" value="${db.school.allowedDistance}"></div><div class="kpi"><span>Data storage</span><b>Local browser database</b></div><button class="btn btn-light" onclick="resetDemo()">Reset demo data</button></section>`)
+}
+function navigate(p,role){
+ if(role==='Teacher'){
+  root.innerHTML=p==='dashboard'?teacherDashboard():p==='clock'?clockPage():p==='history'?historyPage():profilePage();
+  if(p==='history')filterMyHistory();
+ }else{
+  root.innerHTML=p==='dashboard'?adminDashboard():p==='teachers'?teachersPage():p==='attendance'?attendancePage():p==='reports'?reportsPage():settingsPage();
+  if(p==='teachers')renderTeacherRows(); if(p==='attendance')renderAttendanceRows();
+ }
+}
+function loginPage(){
+ root.innerHTML=`<div class="login-screen"><section class="login-left"><div class="login-copy"><div class="school-mark">DH</div><div style="font-weight:800;color:var(--green);letter-spacing:.08em">ATTENDANCE MANAGEMENT SYSTEM</div><h1>${esc(db.school.name)}</h1><p>A modern, mobile-friendly attendance platform for teachers and administrators. Secure location-aware clocking, real-time records and exportable reports.</p><div class="feature-row"><div class="feature"><b>⌖ Location based</b><span>Verify attendance within the school area.</span></div><div class="feature"><b>◷ Real time</b><span>Clock in/out and monitor attendance.</span></div><div class="feature"><b>▤ Reports</b><span>Daily, weekly and monthly reporting.</span></div></div></div></section><section class="login-card"><div class="role-toggle"><button id="teacherRole" class="active" onclick="setRole('Teacher')">Teacher</button><button id="adminRole" onclick="setRole('Admin')">Admin</button></div><h2>Sign in to your account</h2><p>Use your Dadaya High School credentials.</p><div class="field" id="teacherField"><label>Teacher</label><select id="teacherSelect" class="select" style="width:100%">${db.users.filter(u=>u.role==='Teacher').map(u=>`<option value="${u.id}">${esc(u.name)} — ${esc(u.department)}</option>`).join('')}</select></div><div class="field"><label>PIN</label><input id="pin" class="input" style="width:100%" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN"></div><button class="btn btn-primary" style="width:100%;padding:13px" onclick="login()">LOGIN</button><div class="login-hint">Demo credentials: teachers use PIN <b>1234</b>. Admin PIN: <b>0000</b>.</div></section></div>`;
+ window.loginRole='Teacher';
+}
+function setRole(r){window.loginRole=r;document.getElementById('teacherRole').classList.toggle('active',r==='Teacher');document.getElementById('adminRole').classList.toggle('active',r==='Admin');document.getElementById('teacherField').classList.toggle('hidden',r==='Admin')}
+function login(){
+ const pin=document.getElementById('pin').value;
+ if(window.loginRole==='Admin'){if(pin!=='0000')return toast('Invalid admin PIN');db.current={name:'Administrator',role:'Admin',id:0};navigate('dashboard','Admin')}
+ else{const u=db.users.find(x=>x.id==document.getElementById('teacherSelect').value);if(!u||pin!==u.pin)return toast('Invalid teacher PIN');db.current=u;navigate('dashboard','Teacher')}
+ save()
+}
+function logout(){db.current=null;save();loginPage()}
+function clockIn(){
+ const u=db.current;if(todayRecord(u.id))return toast('You are already clocked in today.');
+ const d=now(); const a={id:Date.now(),userId:u.id,dateKey:dateKey(d),clockIn:d.toISOString(),clockOut:null,status:d.getHours()*60+d.getMinutes()>450?'Late':'Present',location:'Inside school area'};
+ db.attendance.push(a);save();toast('Clock in successful');navigate('dashboard','Teacher')
+}
+function clockOut(){
+ const r=todayRecord(db.current.id);if(!r)return toast('Clock in first.');r.clockOut=now().toISOString();save();toast('Clock out successful');navigate('dashboard','Teacher')
+}
+function filterMyHistory(){const q=(document.getElementById('mySearch')?.value||'').toLowerCase();const rows=teacherAttendance(db.current.id).filter(a=>(fmtDate(a.clockIn)+' '+a.status).toLowerCase().includes(q));const el=document.getElementById('myHistory');if(el)el.innerHTML=historyTable(rows,false)}
+function openTeacherModal(){
+ const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML=`<div class="modal-box"><div class="modal-head"><h3>Add Teacher</h3><button class="close" onclick="document.getElementById('modal').remove()">✕</button></div><div class="field"><label>Full name</label><input class="input" id="newName" style="width:100%" placeholder="e.g. Mr. A. Moyo"></div><div class="field"><label>Department</label><input class="input" id="newDept" style="width:100%" placeholder="e.g. Mathematics"></div><div class="field"><label>Email</label><input class="input" id="newEmail" style="width:100%" placeholder="teacher@dadaya.edu"></div><div class="field"><label>PIN</label><input class="input" id="newPin" style="width:100%" value="1234"></div><button class="btn btn-blue" style="width:100%" onclick="addTeacher()">Create Teacher</button></div>`;document.body.appendChild(m)
+}
+function addTeacher(){const name=document.getElementById('newName').value.trim(),dept=document.getElementById('newDept').value.trim(),email=document.getElementById('newEmail').value.trim(),pin=document.getElementById('newPin').value.trim()||'1234';if(!name||!dept||!email)return toast('Complete all fields');db.users.push({id:Date.now(),name,role:'Teacher',department:dept,email,pin});save();document.getElementById('modal').remove();renderTeacherRows();toast('Teacher added')}
+function deleteTeacher(id){if(!confirm('Remove this teacher?'))return;db.users=db.users.filter(u=>u.id!==id);db.attendance=db.attendance.filter(a=>a.userId!==id);save();renderTeacherRows();toast('Teacher removed')}
+function saveSettings(){db.school.name=document.getElementById('schoolName').value.trim()||db.school.name;db.school.location=document.getElementById('schoolLocation').value.trim()||db.school.location;db.school.allowedDistance=Math.max(10,Number(document.getElementById('schoolRadius').value)||100);save();toast('Settings saved');setTimeout(()=>navigate('settings','Admin'),250)}
+function exportCSV(){const rows=[['Date','Teacher','Department','Clock In','Clock Out','Status','Location']];db.attendance.forEach(a=>{const u=db.users.find(x=>x.id===a.userId);rows.push([fmtDate(a.clockIn),u?.name||'',u?.department||'',fmtTime(a.clockIn),fmtTime(a.clockOut),a.status,a.location||'Inside school area'])});const csv=rows.map(r=>r.map(x=>`"${String(x).replaceAll('"','""')}"`).join(',')).join('\\n');const blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='dadaya-attendance-report.csv';a.click();URL.revokeObjectURL(url);toast('CSV exported')}
+function reportToast(x){toast(x+' — use Export CSV for the current data set')}
+function changePin(){const p=prompt('Enter a new PIN (4-6 digits):');if(p&&/^\\d{4,6}$/.test(p)){db.current.pin=p;const u=db.users.find(x=>x.id===db.current.id);if(u)u.pin=p;save();toast('PIN changed')}else if(p)toast('PIN must be 4-6 digits')}
+function resetDemo(){if(confirm('Reset all demo attendance and teachers?')){db=structuredClone(initial);save();logout()}}
+setInterval(()=>{const e=document.getElementById('liveTime');if(e)e.textContent=fmtTime(now())},1000);
+loginPage();
+</script>
+</body>
+</html>
